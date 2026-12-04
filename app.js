@@ -129,7 +129,81 @@ function updateQuote() {
     $("observe").max = C.iso(new Date(+C.date(quote.maturity) - 86400000));
   } else $("year").replaceChildren();
   updateScenario();
+  renderQuoteCoverage();
   renderPlan();
+}
+const coverageItems = [
+  {
+    title: "一般癌症",
+    image: "cancer",
+    icon: '<path d="M12 21s-9-5.4-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.6-9 12-9 12Z"/><path d="M5 12h4l2-4 3 8 2-4h3"/>',
+  },
+  {
+    title: "特定癌症加給",
+    image: "extra",
+    icon: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="M8 12h8m-4-4v8"/>',
+  },
+  {
+    title: "特定手術",
+    image: "surgery",
+    icon: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>',
+  },
+  {
+    title: "特定傷病",
+    image: "injury",
+    icon: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/>',
+  },
+  {
+    title: "豁免保費・申請",
+    image: "waiver",
+    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>',
+  },
+  {
+    title: "滿期金領回",
+    image: "maturity",
+    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-3-2 3 3 3-3"/>',
+  },
+];
+function amountMarkup(label, amount) {
+  return `<div class="benefit-amount"><span>${label}</span><div><strong>${money(amount)}</strong><small>元</small></div></div>`;
+}
+function coverageCards(q, sc, row, prefix) {
+  const maturity = C.maturityBenefit(q, sc);
+  const waiverActive = sc.waiver && sc.waiver <= row.at;
+  const waiverText = waiverActive
+    ? "已設定豁免情境"
+    : sc.waiver
+      ? "已設定未來豁免日期"
+      : "符合條件可申請";
+  const content = [
+    amountMarkup("首次初期／輕度癌症", row.early) +
+      amountMarkup("首次重度癌症", row.severe) +
+      "<p>初期／輕度及重度各限一次；先領初期／輕度，須由重度給付扣除。</p>",
+    amountMarkup("首次特定重度額外給付", row.extra) +
+      "<p>第 <strong>2</strong> 年起加給；第 <strong>6</strong> 年起最高為保額的 <strong>50%</strong>。須與首次重度同時符合。</p>",
+    amountMarkup("符合指定手術之給付", row.surgery) +
+      "<p>依商品約定手術項目，給付保額的 <strong>2%</strong>，限一次；須符合等待期或意外條件。</p>",
+    amountMarkup("符合指定傷病之給付", row.injury) +
+      "<p>依條款約定特定傷病，給付保額的 <strong>10%</strong>，限一次。</p>",
+    `<div class="waiver-status">${waiverText}</div><p>繳費期間內首次符合重度癌症，或符合意外 <strong>1–6</strong> 級失能，經核定後豁免診斷日後續期應繳保費。</p>${sc.waiver ? `<p>情境診斷日：<strong>${sc.waiver}</strong></p>` : ""}<button type="button" class="card-action" data-claim-settings>設定豁免試算 <span aria-hidden="true">↗</span></button><small>此處僅設定試算，實際申請須向富邦人壽辦理。</small>`,
+    amountMarkup("95 歲仍生存・祝壽保險金", maturity.amount) +
+      `<p>保險年齡 <strong>95</strong> 歲屆滿日：<strong>${maturity.date}</strong>。給付後契約終止。</p><details class="formula-details"><summary>滿期金計算方式</summary><p>條款年繳保險費總和 × <strong>1.06</strong> − 應申領給付</p><p><strong>${money(maturity.standardPremiumTotal)}</strong> × <strong>1.06</strong> − <strong>${money(maturity.deductions)}</strong> ＝ <strong>${money(maturity.amount)}</strong> 元（最低以 <strong>0</strong> 元顯示）。</p><small>以標準年繳保費 × 繳費年期計算，非折扣後累計實繳保費。計入所有已輸入理賠情境，假設此後無其他應扣款項。</small></details>`,
+  ];
+  return coverageItems
+    .map(
+      (item, i) =>
+        `<article class="coverage-card tone-${i + 1}" ${prefix === "year" && i === 5 ? 'id="maturityResult"' : ""} aria-labelledby="${prefix}-coverage-${i}"><div class="coverage-art"><img src="assets/${item.image}.png" width="1448" height="1086" alt="" loading="lazy" decoding="async"><span class="coverage-number">${String(i + 1).padStart(2, "0")}</span></div><div class="coverage-body"><div class="coverage-title"><span class="coverage-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg></span><h3 id="${prefix}-coverage-${i}">${item.title}</h3></div>${content[i]}</div></article>`,
+    )
+    .join("");
+}
+function renderQuoteCoverage() {
+  if (quote.error) {
+    $("quoteCoverage").textContent = quote.error;
+    return;
+  }
+  const baseline = C.scenario(quote);
+  const row = C.benefits(quote, baseline, yearEnd(1));
+  $("quoteCoverage").innerHTML = coverageCards(quote, baseline, row, "quote");
 }
 function updateScenario() {
   scenario = quote.error
@@ -176,44 +250,15 @@ function renderYear() {
     return;
   }
   $("year").value = row.year;
-  const maturity = C.maturityBenefit(quote, scenario);
   $("yearResult").innerHTML =
-    "<p>觀察日期 " +
-    at +
-    "｜第 " +
-    row.year +
-    " 年｜保險年齡 " +
-    row.age +
-    ' 歲</p><div class="summaryGrid">' +
-    titles
-      .map(
-        (t, i) =>
-          '<div class="metric">' +
-          t +
-          "<b>" +
-          money(values(row)[i]) +
-          "</b></div>",
-      )
-      .join("") +
-    "</div><p>" +
-    row.deathLabel +
-    "；截至當日各項應申領金額合計 " +
-    money(row.deductions) +
-    ' 元。</p><div class="note" id="maturityResult"><h3>95 歲仍生存｜滿期金領回（祝壽保險金）</h3><div class="price"><strong>' +
-    money(maturity.amount) +
-    " 元</strong></div><p>保險年齡 95 歲屆滿日：" +
-    maturity.date +
-    "。給付後契約終止。</p><p>滿期金＝條款年繳保險費總和 × 1.06 − 應申領給付</p><p>" +
-    money(maturity.standardPremiumTotal) +
-    " × 1.06 − " +
-    money(maturity.deductions) +
-    " ＝ " +
-    money(maturity.amount) +
-    " 元（最低以 0 元顯示）。</p><small>以標準年繳保費 × 繳費年期計算，非折扣後累計實繳保費。已計入所有輸入的理賠情境，假設此後無其他應扣款項。</small></div><small>" +
-    (scenario.estimatedPolicyPremium
-      ? "未填保單首頁年繳保費：未成年退費暫以標準年繳保費估算，實際依保單首頁金額。"
-      : "未成年退費依輸入的保單首頁年繳保費計算。") +
-    "</small>";
+    `<div class="observation"><span>???? <strong>${at}</strong></span><span>? <strong>${row.year}</strong> ?</span><span>???? <strong>${row.age}</strong> ?</span></div>
+    <div class="summaryGrid premium-summary">
+      <div class="metric">??????<b>${money(row.premium)}</b><small>?</small></div>
+      <div class="metric">??????<b>${money(row.total)}</b><small>?</small></div>
+      <div class="metric">?????<b>${money(row.death)}</b><small>?</small></div>
+    </div><div class="coverage-heading"><div><h3>????????</h3><p>?????????????????????????? 95 ??????</p></div></div>
+    <div class="coverage-grid">${coverageCards(quote, scenario, row, "year")}</div>
+    <div class="note">${row.deathLabel}?????????????? <strong>${money(row.deductions)}</strong> ??<br><small>${scenario.estimatedPolicyPremium ? "?????????????????????????????????????" : "????????????????????"}</small></div>`;
   if ($("fullDetails").open) renderTable();
 }
 function renderTable() {
@@ -374,6 +419,12 @@ document.addEventListener("input", (e) => {
   else if (scenarioIds.includes(id)) updateScenario();
   else if (e.target.closest("#plan")) renderPlan();
   else if (e.target.closest("#quote")) updateQuote();
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest("[data-claim-settings]")) return;
+  showTab("years");
+  $("claimSettings").open = true;
+  $("waiver").focus();
 });
 $("fullDetails").addEventListener("toggle", () => {
   if ($("fullDetails").open) renderTable();

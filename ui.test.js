@@ -123,3 +123,53 @@ test("maturity appears as a dedicated card and final table entry", async () => {
   assert.match(p.doc.querySelector("#full tfoot").textContent, /2091-12-04/);
   await p.close();
 });
+test("both pages show six illustrated numbered benefits and waiver navigation works", async () => {
+  const p = page();
+  const expected = [
+    "一般癌症",
+    "特定癌症加給",
+    "特定手術",
+    "特定傷病",
+    "豁免保費・申請",
+    "滿期金領回",
+  ];
+  assert.deepEqual(
+    [...p.doc.querySelectorAll("#quoteCoverage h3")].map((e) => e.textContent),
+    expected,
+  );
+  assert.deepEqual(
+    [...p.doc.querySelectorAll("#quoteCoverage .coverage-number")].map(
+      (e) => e.textContent,
+    ),
+    ["01", "02", "03", "04", "05", "06"],
+  );
+  for (const img of p.doc.querySelectorAll("#quoteCoverage img"))
+    assert.ok(fs.existsSync(img.getAttribute("src")));
+  p.click("#quoteCoverage [data-claim-settings]");
+  assert.equal(p.doc.getElementById("years").hidden, false);
+  assert.equal(p.doc.getElementById("claimSettings").open, true);
+  assert.equal(p.doc.activeElement.id, "waiver");
+  assert.deepEqual(
+    [...p.doc.querySelectorAll("#yearResult .coverage-title h3")].map(
+      (e) => e.textContent,
+    ),
+    expected,
+  );
+  p.set("year", 6);
+  assert.match(
+    p.doc.querySelector("#yearResult .tone-2 .benefit-amount strong")
+      .textContent,
+    /500,000/,
+  );
+  p.set("waiver", "2027-12-05");
+  assert.match(
+    p.doc.querySelector("#yearResult .waiver-status").textContent,
+    /已設定豁免情境/,
+  );
+  p.set("amount", "");
+  assert.equal(
+    p.doc.querySelectorAll("#quoteCoverage .coverage-card").length,
+    0,
+  );
+  await p.close();
+});

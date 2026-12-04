@@ -141,9 +141,19 @@
             </article>
           </div>
         </div>
+        <div class="coverage-heading">
+          <div>
+            <span class="eyebrow">YOUR COVERAGE</span>
+            <h2>六大保障，一次看懂</h2>
+            <p>依目前投保條件試算，以下為首年末、尚未理賠的保障情境。</p>
+          </div>
+          <button class="link" data-tab="years">查看年度保障明細 →</button>
+        </div>
+        <div id="quoteCoverage" class="coverage-grid" aria-live="polite"></div>
       </section>
       <section id="years" hidden>
         <article>
+          <span class="eyebrow">YEAR BY YEAR</span>
           <h2>年度保障明細</h2>
           <p id="contextY"></p>
           <div class="fields">
@@ -151,7 +161,7 @@
             ><label>或指定觀察日期<input id="observe" type="date" /></label>
           </div>
           <small>選年度時以該年度末觀察；指定日期會自動對應保單年度。</small>
-          <details>
+          <details id="claimSettings">
             <summary>設定已發生／假設理賠與豁免</summary>
             <p>
               以下事件均假設符合商品定義且經審核；留白代表未發生。填寫首次確診、手術或條款指定事故日。觀察日當日事件視為已發生。
