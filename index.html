@@ -1,0 +1,360 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>守護試算室｜防癌保障規劃</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <b class="brand"><span class="logo">✳</span> 守護試算室</b
+        ><span>個人保障規劃工具</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <small>富邦人壽 ／ CIA・CIB</small>
+          <h1>防癌保障試算</h1>
+          <p>從一年的保費，看見每個階段的保障。</p>
+        </div>
+        <span class="edition">費率版本 115.10.23</span>
+      </div>
+      <nav aria-label="功能">
+        <button data-tab="quote">保費試算</button
+        ><button data-tab="years">年度保障</button
+        ><button data-tab="plan">預算規劃</button
+        ><button data-tab="faq">投保與理賠問答</button>
+      </nav>
+      <section id="quote">
+        <div class="grid">
+          <article>
+            <h2>投保條件</h2>
+            <fieldset>
+              <legend>被保險人性別</legend>
+              <div class="choices" id="sex">
+                <button value="CIA">男性 · CIA</button
+                ><button value="CIB">女性 · CIB</button>
+              </div>
+            </fieldset>
+            <small>兩商品分別保留本頁輸入；重新整理後清除。</small>
+            <div class="fields">
+              <label
+                >出生日期<input
+                  id="birth"
+                  type="date"
+                  value="2005-11-04"
+                  required
+              /></label>
+              <label
+                >預計契約生效日<input
+                  id="asof"
+                  type="date"
+                  min="2026-10-23"
+                  required
+              /></label>
+            </div>
+            <fieldset>
+              <legend>繳費年期</legend>
+              <div class="choices" id="terms">
+                <button value="10">10 年</button
+                ><button value="20">20 年</button
+                ><button value="30">30 年</button>
+              </div>
+            </fieldset>
+            <div class="fields">
+              <label
+                >新增保額（萬元）<input
+                  id="amount"
+                  type="number"
+                  min="50"
+                  max="500"
+                  step="1"
+                  value="100"
+                  required
+              /></label>
+              <label
+                ><span id="heldName">已投保 CIA 保額（萬元）</span
+                ><input
+                  id="held"
+                  type="number"
+                  min="0"
+                  max="500"
+                  step="1"
+                  value="0"
+                  required
+              /></label>
+            </div>
+            <small>每次調整 1 萬元，既有＋新增同險種保額上限 500 萬元。</small>
+            <details>
+              <summary>繳費方式與健康折扣</summary>
+              <div class="fields">
+                <label
+                  >首期方式<select id="first">
+                    <option value="0">一般信用卡</option>
+                    <option value="1">金融機構轉帳</option>
+                    <option value="1">富邦信用卡</option>
+                    <option value="1">匯款</option>
+                  </select></label
+                >
+                <label
+                  >續期方式<select id="renew">
+                    <option value="0">一般信用卡</option>
+                    <option value="1">金融機構轉帳</option>
+                    <option value="1">富邦信用卡</option>
+                    <option value="1">自行繳費</option>
+                  </select></label
+                >
+              </div>
+              <label
+                ><input type="checkbox" id="check" />
+                假設每個適用年度皆依限提交合格健檢</label
+              >
+            </details>
+          </article>
+          <div>
+            <article class="result">
+              <div class="row"><b>試算結果</b><span id="prod"></span></div>
+              <p>首期折扣後年繳保費</p>
+              <div class="price">
+                <small>NT$</small> <strong id="price"></strong>
+              </div>
+              <dl id="stats" aria-live="polite"></dl>
+            </article>
+            <article class="chart">
+              <div class="row">
+                <h3>特定重度癌症加給</h3>
+                <small>占保額比例</small>
+              </div>
+              <div
+                class="bars"
+                aria-label="第一至六年度起，依序為零至百分之五十"
+              >
+                <i style="--h: 2%">0%</i><i style="--h: 20%">10%</i
+                ><i style="--h: 40%">20%</i><i style="--h: 60%">30%</i
+                ><i style="--h: 80%">40%</i><i style="--h: 100%">50%</i>
+              </div>
+              <div class="axis"><span>第 1 年</span><span>第 6 年起</span></div>
+              <button class="link" data-tab="years">查看逐年保障明細 ›</button>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="years" hidden>
+        <article>
+          <h2>年度保障明細</h2>
+          <p id="contextY"></p>
+          <div class="fields">
+            <label>查看保單年度<select id="year"></select></label
+            ><label>或指定觀察日期<input id="observe" type="date" /></label>
+          </div>
+          <small>選年度時以該年度末觀察；指定日期會自動對應保單年度。</small>
+          <details>
+            <summary>設定已發生／假設理賠與豁免</summary>
+            <p>
+              以下事件均假設符合商品定義且經審核；留白代表未發生。填寫首次確診、手術或條款指定事故日。觀察日當日事件視為已發生。
+            </p>
+            <div class="fields">
+              <label
+                >初期／輕度癌症確診日<input id="early" type="date"
+              /></label>
+              <label>重度癌症確診日<input id="severe" type="date" /></label>
+            </div>
+            <label
+              ><input id="specific" type="checkbox" />
+              首次重度同時符合本商品特定癌症定義</label
+            >
+            <div class="fields">
+              <label>特定手術日<input id="surgery" type="date" /></label>
+              <label
+                >特定傷病之條款事故日<input id="injury" type="date"
+              /></label>
+            </div>
+            <label
+              ><input id="accident" type="checkbox" />
+              特定手術因意外傷害所致</label
+            >
+            <div class="fields">
+              <label
+                >符合一至六級意外失能之診斷日<input id="waiver" type="date"
+              /></label>
+              <label
+                >保單首頁年繳保費（元，選填）<input
+                  id="policyPremium"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="未成年退費：留白以標準保費估算"
+              /></label>
+            </div>
+            <p>
+              重度癌症於繳費期間內確診會自動模擬豁免診斷日後的續期年繳保費。未成年退費請以保單首頁所載金額填寫，與折扣實繳金額分開計算。
+            </p>
+          </details>
+          <p id="scenarioError" class="issue" role="alert"></p>
+          <div id="yearResult" aria-live="polite"></div>
+          <p class="note">
+            金額單位：元。癌症等待期 90 日；疾病特定手術等待期 30
+            日，意外不受限制。特定手術欄為符合等待期或意外條件時的額度。各給付為獨立情境，不能逐年累加；特定重度須與首次重度同時符合。假設保額不變、契約持續有效、年繳，未模擬復效、減額及保單借款。
+          </p>
+          <details id="fullDetails">
+            <summary>展開完整逐年表（依情境扣抵）</summary>
+            <div class="scroll" id="full"></div>
+          </details>
+        </article>
+      </section>
+      <section id="plan" hidden>
+        <article>
+          <h2>從家庭預算回推保額</h2>
+          <p id="contextP"></p>
+          <div class="fields">
+            <label
+              >每月可提撥保費（元）<input
+                id="budget"
+                type="number"
+                value="2000"
+                min="0"
+                step="1"
+            /></label>
+            <label
+              >家庭共同生活與貸款／月（不含下列扶養費）<input
+                id="expense"
+                type="number"
+                value="20000"
+                min="0"
+                step="1"
+            /></label>
+            <label
+              >希望維持共同支出的月數<input
+                id="months"
+                type="number"
+                value="12"
+                min="0"
+                max="1200"
+                step="1"
+            /></label>
+            <label
+              >你負擔生活及扶養支出的比例（%）<input
+                id="share"
+                type="number"
+                value="100"
+                min="0"
+                max="100"
+                step="1"
+            /></label>
+            <label
+              >需扶養子女人數<input
+                id="children"
+                type="number"
+                value="0"
+                min="0"
+                max="30"
+                step="1"
+            /></label>
+            <label
+              >每名子女每月支出（元）<input
+                id="childCost"
+                type="number"
+                value="10000"
+                min="0"
+                step="1"
+            /></label>
+            <label
+              >子女平均尚需扶養年數<input
+                id="childYears"
+                type="number"
+                value="10"
+                min="0"
+                max="100"
+                step="1"
+            /></label>
+            <label
+              >需扶養長輩人數<input
+                id="parents"
+                type="number"
+                value="0"
+                min="0"
+                max="30"
+                step="1"
+            /></label>
+            <label
+              >每名長輩每月支出（元）<input
+                id="parentCost"
+                type="number"
+                value="10000"
+                min="0"
+                step="1"
+            /></label>
+            <label
+              >長輩預計扶養年數<input
+                id="parentYears"
+                type="number"
+                value="10"
+                min="0"
+                max="100"
+                step="1"
+            /></label>
+            <label
+              >治療與照護預備金目標（元）<input
+                id="reserve"
+                type="number"
+                value="600000"
+                min="0"
+                step="1"
+            /></label>
+            <label
+              >已有一次金保障及可動用存款（元）<input
+                id="existing"
+                type="number"
+                value="0"
+                min="0"
+                step="1"
+            /></label>
+            <label
+              >工作內容<select id="job">
+                <option>辦公室或一般服務</option>
+                <option>外勤、駕駛或操作機械</option>
+                <option>高處、水下或特殊作業</option>
+                <option>學生或無職業</option>
+              </select></label
+            >
+            <label
+              >家族癌症病史<select id="history">
+                <option>無已知病史</option>
+                <option>有家族癌症病史</option>
+                <option>不清楚</option>
+              </select></label
+            >
+          </div>
+          <p class="note">
+            家庭組成直接以子女與長輩人數計算；伴侶共同負擔可調整比例。共同生活費請排除另列的扶養支出，避免重複計算。扶養年限為你設定的規劃目標，未計通膨或投資報酬。
+          </p>
+          <div class="panel" id="recommend" aria-live="polite"></div>
+        </article>
+      </section>
+      <section id="faq" hidden>
+        <article>
+          <h2>投保與理賠問答</h2>
+          <div id="questions"></div>
+        </article>
+      </section>
+      <footer>
+        個人規劃試算工具｜金額以新臺幣計，實際承保與給付依富邦人壽審核及契約條款。生日與家庭資料僅於此頁運算。
+        <p id="source"></p>
+        商品資料
+        <a href="https://www.fubon.com/life/product/employees/health/CIA"
+          >CIA 豪愛守護</a
+        >
+        <a href="https://www.fubon.com/life/product/personal/health/CIB"
+          >CIB 真馨守護</a
+        >
+      </footer>
+    </main>
+    <script src="rates.js"></script>
+    <script src="calculator.js"></script>
+    <script src="faqs.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

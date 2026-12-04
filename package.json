@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.2"
+  },
+  "name": "cancer-insurance-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test calculator.test.js ui.test.js",
+    "format": "prettier --write app.js calculator.js rates.js faqs.js index.html style.css *.test.js README.md package.json"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
