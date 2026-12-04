@@ -2,6 +2,41 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { JSDOM, VirtualConsole } = require("jsdom");
+test("source text retains UTF-8 Chinese without replacement characters", () => {
+  for (const file of [
+    "app.js",
+    "calculator.js",
+    "faqs.js",
+    "index.html",
+    "style.css",
+  ]) {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(
+      fs.readFileSync(file),
+    );
+    assert.doesNotMatch(text, /\?{3,}|\uFFFD/, file);
+  }
+});
+test("annual labels and notes render in Chinese", async () => {
+  const p = page();
+  p.click('[data-tab="years"]');
+  const content = p.text("yearResult");
+  for (const label of [
+    "觀察日期",
+    "保險年齡",
+    "年度實繳保費",
+    "累計實繳保費",
+    "身故／退費",
+    "這一年的六大保障",
+    "截至當日各項應申領金額合計",
+    "未填保單首頁年繳保費",
+  ]) {
+    assert.ok(content.includes(label), label);
+  }
+  assert.doesNotMatch(content, /\?|\uFFFD/);
+  p.set("policyPremium", 30000);
+  assert.match(p.text("yearResult"), /未成年退費依輸入的保單首頁年繳保費計算/);
+  await p.close();
+});
 function page() {
   const errors = [];
   const virtualConsole = new VirtualConsole();

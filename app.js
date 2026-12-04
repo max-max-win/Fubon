@@ -251,14 +251,14 @@ function renderYear() {
   }
   $("year").value = row.year;
   $("yearResult").innerHTML =
-    `<div class="observation"><span>???? <strong>${at}</strong></span><span>? <strong>${row.year}</strong> ?</span><span>???? <strong>${row.age}</strong> ?</span></div>
+    `<div class="observation"><span>觀察日期 <strong>${at}</strong></span><span>第 <strong>${row.year}</strong> 年</span><span>保險年齡 <strong>${row.age}</strong> 歲</span></div>
     <div class="summaryGrid premium-summary">
-      <div class="metric">??????<b>${money(row.premium)}</b><small>?</small></div>
-      <div class="metric">??????<b>${money(row.total)}</b><small>?</small></div>
-      <div class="metric">?????<b>${money(row.death)}</b><small>?</small></div>
-    </div><div class="coverage-heading"><div><h3>????????</h3><p>?????????????????????????? 95 ??????</p></div></div>
+      <div class="metric">年度實繳保費<b>${money(row.premium)}</b><small>元</small></div>
+      <div class="metric">累計實繳保費<b>${money(row.total)}</b><small>元</small></div>
+      <div class="metric">身故／退費<b>${money(row.death)}</b><small>元</small></div>
+    </div><div class="coverage-heading"><div><h3>這一年的六大保障</h3><p>依觀察日期與理賠情境，顯示剩餘可給付額度；滿期金另以 95 歲屆滿計算。</p></div></div>
     <div class="coverage-grid">${coverageCards(quote, scenario, row, "year")}</div>
-    <div class="note">${row.deathLabel}?????????????? <strong>${money(row.deductions)}</strong> ??<br><small>${scenario.estimatedPolicyPremium ? "?????????????????????????????????????" : "????????????????????"}</small></div>`;
+    <div class="note">${row.deathLabel}；截至當日各項應申領金額合計 <strong>${money(row.deductions)}</strong> 元。<br><small>${scenario.estimatedPolicyPremium ? "未填保單首頁年繳保費：未成年退費暫以標準年繳保費估算，實際依保單首頁金額。" : "未成年退費依輸入的保單首頁年繳保費計算。"}</small></div>`;
   if ($("fullDetails").open) renderTable();
 }
 function renderTable() {
