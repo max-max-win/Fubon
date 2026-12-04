@@ -109,3 +109,17 @@ test("blank inputs never leak NaN or stale quote amounts", async () => {
   assert.ok(!p.text("recommend").includes("NaN"));
   await p.close();
 });
+test("maturity appears as a dedicated card and final table entry", async () => {
+  const p = page();
+  p.click('[data-tab="years"]');
+  assert.match(p.text("maturityResult"), /95 歲仍生存/);
+  assert.match(p.text("maturityResult"), /636,000/);
+  p.set("early", "2028-01-01");
+  assert.match(p.text("maturityResult"), /536,000/);
+  const details = p.doc.getElementById("fullDetails");
+  details.open = true;
+  details.dispatchEvent(new p.dom.window.Event("toggle"));
+  assert.match(p.doc.querySelector("#full tfoot").textContent, /536,000/);
+  assert.match(p.doc.querySelector("#full tfoot").textContent, /2091-12-04/);
+  await p.close();
+});

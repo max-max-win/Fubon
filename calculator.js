@@ -313,7 +313,20 @@
       remaining: Math.max(0, gap - pick * 10000),
     };
   }
+  function maturityBenefit(q, sc) {
+    const standardPremiumTotal = q.base * q.term;
+    const gross = round(standardPremiumTotal * 1.06);
+    const deductions = sc.events.reduce((sum, event) => sum + event.amount, 0);
+    return {
+      date: q.maturity,
+      standardPremiumTotal,
+      gross,
+      deductions,
+      amount: Math.max(0, gross - deductions),
+    };
+  }
   const api = {
+    maturityBenefit,
     products,
     date,
     iso,

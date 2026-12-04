@@ -140,3 +140,17 @@ test("family responsibility, budget, no gap and insufficient capacity", () => {
   assert.equal(C.plan(family, q()).pick, 80);
   assert.ok(C.plan({ ...family, children: NaN }, q()).error);
 });
+test("maturity uses standard premiums and deducts claims with zero floor", () => {
+  const quote = q({ health: true });
+  assert.equal(C.maturityBenefit(quote, C.scenario(quote)).amount, 636000);
+  assert.equal(
+    C.maturityBenefit(quote, C.scenario(quote, { early: "2028-01-01" })).amount,
+    536000,
+  );
+  assert.equal(
+    C.maturityBenefit(quote, C.scenario(quote, { severe: "2028-01-01" }))
+      .amount,
+    0,
+  );
+  assert.equal(C.maturityBenefit(quote, C.scenario(quote)).date, "2091-12-04");
+});

@@ -176,11 +176,7 @@ function renderYear() {
     return;
   }
   $("year").value = row.year;
-  const maturity = Math.max(
-    0,
-    Math.round(quote.base * quote.term * 1.06) -
-      scenario.events.reduce((sum, e) => sum + e.amount, 0),
-  );
+  const maturity = C.maturityBenefit(quote, scenario);
   $("yearResult").innerHTML =
     "<p>觀察日期 " +
     at +
@@ -203,11 +199,17 @@ function renderYear() {
     row.deathLabel +
     "；截至當日各項應申領金額合計 " +
     money(row.deductions) +
-    " 元。</p><p>95 歲屆滿日 " +
-    quote.maturity +
-    "，祝壽金 " +
-    money(maturity) +
-    " 元（計入所有已輸入情境，假設此後無其他給付）。</p><small>" +
+    ' 元。</p><div class="note" id="maturityResult"><h3>95 歲仍生存｜滿期金領回（祝壽保險金）</h3><div class="price"><strong>' +
+    money(maturity.amount) +
+    " 元</strong></div><p>保險年齡 95 歲屆滿日：" +
+    maturity.date +
+    "。給付後契約終止。</p><p>滿期金＝條款年繳保險費總和 × 1.06 − 應申領給付</p><p>" +
+    money(maturity.standardPremiumTotal) +
+    " × 1.06 − " +
+    money(maturity.deductions) +
+    " ＝ " +
+    money(maturity.amount) +
+    " 元（最低以 0 元顯示）。</p><small>以標準年繳保費 × 繳費年期計算，非折扣後累計實繳保費。已計入所有輸入的理賠情境，假設此後無其他應扣款項。</small></div><small>" +
     (scenario.estimatedPolicyPremium
       ? "未填保單首頁年繳保費：未成年退費暫以標準年繳保費估算，實際依保單首頁金額。"
       : "未成年退費依輸入的保單首頁年繳保費計算。") +
@@ -219,6 +221,7 @@ function renderTable() {
   const rows = Array.from({ length: 95 - quote.age }, (_, i) =>
     C.benefits(quote, scenario, yearEnd(i + 1)),
   );
+  const maturity = C.maturityBenefit(quote, scenario);
   $("full").innerHTML =
     "<table><caption>各保單年度末之剩餘保障，單位：元</caption><thead><tr>" +
     ["年度", "觀察日期", "保險年齡", ...titles]
@@ -241,7 +244,11 @@ function renderTable() {
           "</tr>",
       )
       .join("") +
-    "</tbody></table>";
+    '</tbody><tfoot><tr><th scope="row">95 歲仍生存</th><td>' +
+    maturity.date +
+    '</td><td>95</td><td colspan="8">滿期金領回（祝壽保險金）：' +
+    money(maturity.amount) +
+    " 元；條款年繳保費總和 × 1.06 − 應申領給付，給付後契約終止。</td></tr></tfoot></table>";
   tableDirty = false;
 }
 function renderPlan() {
